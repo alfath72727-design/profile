@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis Bahasa Indonesia Kelas XI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f3f6fb;color:#222;line-height:1.5}
+header{background:#174ea6;color:white;text-align:center;padding:25px 12px}
+main{max-width:850px;margin:20px auto;padding:0 14px}
+.panel,.question{background:white;padding:17px;border-radius:12px;margin-bottom:14px;box-shadow:0 2px 9px #0001}
+.section-title{color:#174ea6}
+.question h3{font-size:16px}
+.option{display:block;padding:11px;border:1px solid #ddd;border-radius:8px;margin:7px 0;cursor:pointer}
+.option:hover{background:#eef4ff}
+input{accent-color:#174ea6}
+.correct{background:#e4f7eb;border-color:green}
+.wrong{background:#ffe8e8;border-color:red}
+.explanation{display:none;margin-top:10px;font-size:14px}
+button{border:0;padding:12px 18px;border-radius:9px;font-weight:bold;cursor:pointer;margin:5px}
+.primary{background:#174ea6;color:white}
+.secondary{background:#ddd;color:#222}
+#result{display:none}
+#score{font-size:30px;color:#174ea6;font-weight:bold}
+.progress{height:9px;background:#ddd;border-radius:10px;overflow:hidden}
+#bar{height:100%;width:0;background:#21965b}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Kuis Bahasa Indonesia Kelas XI</h1>
+<p>50 Soal Pilihan Ganda ASAS Semester 1</p>
+</header>
+
+<main>
+<div class="panel">
+<b>Petunjuk:</b> Pilih jawaban A, B, C, atau D.
+<p id="count">Terjawab: 0/50</p>
+<div class="progress"><div id="bar"></div></div>
+</div>
+
+<div id="quiz"></div>
+
+<button class="primary" onclick="checkAnswers()">Periksa Jawaban</button>
+<button class="secondary" onclick="resetQuiz()">Ulangi Kuis</button>
+
+<div class="panel" id="result">
+<h2>Hasil Kuis</h2>
+<div id="score"></div>
+<p id="message"></p>
+<p id="detail"></p>
+</div>
+</main>
+
+<script>
+const sections=[
+["A. TEKS ARGUMENTASI, FAKTA, DAN OPINI",[
+["Apa tujuan utama teks argumentasi?",["Menghibur pembaca","Meyakinkan pembaca dengan alasan dan bukti","Menceritakan pengalaman","Menggambarkan tempat"],1,"Argumentasi bertujuan meyakinkan pembaca."],
+["Apa yang dimaksud gagasan utama?",["Kalimat penutup","Ide pokok pembahasan","Contoh paragraf","Pendapat tambahan"],1,"Gagasan utama adalah inti pembahasan."],
+["Manakah kalimat fakta?",["Menurut saya sekolah bagus","Sepertinya hujan turun","Indonesia merdeka pada 17 Agustus 1945","Film itu menarik"],2,"Fakta dapat dibuktikan."],
+["Apa fungsi data statistik?",["Memperpanjang tulisan","Memperkuat pendapat dengan data","Menghibur","Menghias paragraf"],1,"Data statistik menjadi bukti pendukung."],
+["Apa yang dimaksud simpulan?",["Awal pembahasan","Contoh masalah","Hasil akhir pembahasan","Pendapat tanpa bukti"],2,"Simpulan adalah hasil akhir pembahasan."],
+["Apa ciri teks eksposisi?",["Berisi khayalan","Menjelaskan informasi","Dialog tokoh","Cerita lucu"],1,"Eksposisi menjelaskan informasi."],
+["Kalimat sebab-akibat adalah...",["Ibu ke pasar","Adik membaca","Jalanan banjir karena hujan deras","Ayah bekerja"],2,"Hujan menjadi sebab dan banjir menjadi akibat."],
+["Fungsi penegasan ulang adalah...",["Memperkenalkan tokoh","Memperkuat pendapat","Menjelaskan tempat","Membuat cerita"],1,"Penegasan ulang memperkuat pendapat."],
+["Manakah yang termasuk opini?",["Matahari terbit dari timur","Air membeku pada 0°C dalam kondisi standar","Menurut saya membaca sangat menyenangkan","Indonesia memiliki banyak pulau"],2,"Opini merupakan pendapat pribadi."],
+["Argumen yang kuat harus...",["Menggunakan emosi","Fakta dan alasan logis","Mengarang data","Meniru orang lain"],1,"Argumen harus logis dan berdasarkan fakta."]
+]],
+["B. TEKS EDITORIAL DAN KARYA ILMIAH",[
+["Apa pengertian teks editorial?",["Cerita seseorang","Pandangan redaksi terhadap masalah","Puisi alam","Petunjuk penggunaan"],1,"Editorial berisi pandangan redaksi."],
+["Sikap objektif ditunjukkan dengan...",["Memihak tanpa alasan","Menggunakan fakta dan logika","Menghina orang","Menyebarkan kabar"],1,"Objektif berdasarkan fakta."],
+["Struktur teks editorial adalah...",["Orientasi komplikasi resolusi","Tesis argumentasi penegasan ulang","Pembukaan dialog penutup","Judul tokoh amanat"],1,"Strukturnya tesis, argumentasi, penegasan ulang."],
+["Bahasa artikel ilmiah bersifat...",["Tidak baku","Baku jelas dan objektif","Bahasa gaul","Khayalan"],1,"Artikel ilmiah memakai bahasa baku."],
+["Fungsi daftar pustaka adalah...",["Biodata penulis","Sumber referensi","Judul penelitian","Kesimpulan"],1,"Daftar pustaka mencatat sumber."],
+["Kutipan langsung adalah...",["Mengubah semua kata","Mengambil kata asli sumber","Pendapat sendiri","Menyalin tanpa sumber"],1,"Kutipan langsung mempertahankan kata asli."],
+["Isi latar belakang adalah...",["Alasan penelitian","Nama penulis","Hasil akhir saja","Daftar pustaka"],0,"Latar belakang menjelaskan alasan penelitian."],
+["Rumusan masalah biasanya berbentuk...",["Cerita","Pertanyaan","Pantun","Percakapan"],1,"Rumusan masalah berbentuk pertanyaan."],
+["Variabel bebas dari penelitian pengaruh belajar terhadap nilai ujian adalah...",["Nilai ujian","Hasil rapor","Kegiatan belajar","Jumlah siswa"],2,"Kegiatan belajar memengaruhi nilai ujian."],
+["Simpulan penelitian harus...",["Sesuai hasil penelitian","Berdasarkan khayalan","Tidak berhubungan","Tanpa bukti"],0,"Simpulan berdasarkan hasil penelitian."]
+]],
+["C. PUISI DAN NOVEL",[
+["Contoh majas personifikasi adalah...",["Wajahnya seperti bulan","Angin berbisik di malam hari","Rumah sangat besar","Ia berlari cepat"],1,"Angin diberi sifat manusia."],
+["Cara menentukan tema puisi adalah...",["Jumlah bait","Memahami isi dan makna","Menghitung huruf","Nama pengarang"],1,"Tema diketahui dari isi puisi."],
+["Unsur latar meliputi...",["Tema dan amanat","Tempat waktu suasana","Judul pengarang","Tokoh saja"],1,"Latar mencakup tempat, waktu, suasana."],
+["Tokoh berkembang adalah...",["Tidak pernah muncul","Mengalami perubahan karakter","Selalu tokoh utama","Tidak punya peran"],1,"Tokoh mengalami perkembangan watak."],
+["Tokoh sombong kemudian rendah hati mengalami...",["Perubahan karakter","Perubahan latar","Perubahan alur","Perubahan tema"],0,"Watak tokoh berubah."],
+["Amanat adalah...",["Nama tokoh","Pesan pengarang","Tempat kejadian","Urutan cerita"],1,"Amanat adalah pesan dalam cerita."],
+["Alur mundur atau flashback adalah...",["Masa depan","Kembali ke kejadian masa lalu","Tanpa akhir","Tanpa urutan"],1,"Flashback menceritakan masa lalu."],
+["Sudut pandang orang pertama menggunakan...",["Dia","Mereka","Aku atau saya","Kalian"],2,"Orang pertama memakai aku atau saya."],
+["Konflik dengan diri sendiri disebut...",["Konflik batin","Konflik sosial","Konflik alam","Konflik budaya"],0,"Konflik batin terjadi dalam diri tokoh."],
+["Fungsi simbol dalam puisi adalah...",["Memperpanjang puisi","Memberikan makna kiasan","Menghilangkan makna","Menambah bait"],1,"Simbol mewakili makna tertentu."]
+]],
+["D. KAIDAH KEBAHASAAN",[
+["Ciri kalimat efektif adalah...",["Bertele-tele","Singkat jelas dan tepat","Banyak pengulangan","Sulit dipahami"],1,"Kalimat efektif mudah dipahami."],
+["Kata baku yang benar adalah...",["Aktifitas","Resiko","Apotek","Ijin"],2,"Bentuk baku adalah apotek."],
+["Penggunaan kata depan yang benar adalah...",["Disekolah","Kepasar","Di rumah","Dimeja"],2,"Kata depan di ditulis terpisah."],
+["Konjungsi pertentangan adalah...",["Karena","Tetapi","Kemudian","Sehingga"],1,"Tetapi menunjukkan pertentangan."],
+["Bentuk pasif Andi membaca buku adalah...",["Andi dibaca buku","Buku membaca Andi","Buku dibaca oleh Andi","Andi sedang buku"],2,"Buku menjadi subjek yang dikenai tindakan."],
+["Tanda akhir kalimat tanya adalah...",["Titik","Koma","Tanda tanya","Tanda seru"],2,"Kalimat tanya memakai tanda tanya."],
+["Makna konotatif terdapat pada...",["Ayah membeli meja","Rina menjadi buah hati keluarga","Adik makan nasi","Ibu memasak"],1,"Buah hati berarti anak kesayangan."],
+["Arti berkolaborasi adalah...",["Bersaing","Bekerja sama","Bertengkar","Berpisah"],1,"Berkolaborasi berarti bekerja sama."],
+["Perbaikan kalimat 'Para siswa-siswa belajar' adalah...",["Para siswa sedang belajar","Para siswa-siswa belajar semua","Siswa para belajar","Semua para siswa-siswa"],0,"Kata para sudah menunjukkan jamak."],
+["Paragraf dengan kalimat utama di awal disebut...",["Induktif","Deduktif","Campuran","Naratif"],1,"Deduktif memiliki kalimat utama di awal."]
+]],
+["E. LITERASI DIGITAL DAN MATERI LAINNYA",[
+["Literasi digital adalah...",["Membaca buku saja","Menggunakan teknologi secara bijak","Bermain gim","Menggunakan komputer tanpa tujuan"],1,"Literasi digital adalah kecakapan menggunakan teknologi."],
+["Cara memeriksa berita adalah...",["Langsung membagikan","Percaya judul","Memeriksa sumber terpercaya","Mengikuti komentar"],2,"Periksa sumber dan bukti berita."],
+["Sikap kritis terhadap produk lokal adalah...",["Menolak semua produk","Menilai kualitas berdasarkan fakta","Menganggap buruk","Membeli tanpa pertimbangan"],1,"Penilaian harus berdasarkan fakta."],
+["Tujuan resensi buku adalah...",["Menjual saja","Memberi ulasan dan penilaian","Mengubah isi","Mengarang cerita"],1,"Resensi mengulas dan menilai buku."],
+["Ciri hoaks adalah...",["Sumber terpercaya","Bukti jelas","Informasi palsu dan sumber tidak jelas","Sudah diverifikasi"],2,"Hoaks adalah informasi palsu atau menyesatkan."],
+["Sanggahan debat yang baik harus...",["Kasar","Sopan logis dan beralasan","Emosional","Tidak sesuai topik"],1,"Sanggahan harus sopan dan logis."],
+["Cara menggunakan AI secara kritis adalah...",["Percaya semua jawaban","Tidak memeriksa hasil","Membandingkan dengan sumber terpercaya","Menyalin tanpa memahami"],2,"Jawaban AI perlu diperiksa."],
+["Fungsi media visual adalah...",["Mengganggu","Memperjelas informasi","Menggantikan semua penjelasan","Memperpanjang presentasi"],1,"Visual membantu pemahaman."],
+["Analisis dua teks memperhatikan...",["Warna kertas","Persamaan dan perbedaan isi","Panjang judul","Nama pembaca"],1,"Analisis membandingkan isi kedua teks."],
+["Penulis argumentasi objektif harus...",["Menggunakan fakta dan alasan logis","Memaksakan pendapat","Mengabaikan bukti","Menyerang orang lain"],0,"Argumentasi objektif berdasarkan fakta."]
+]]
+];
+
+const quiz=document.getElementById("quiz");
+let keys=[], explanations=[];
+let no=0;
+
