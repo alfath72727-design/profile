@@ -1,0 +1,232 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis Bahasa Indonesia Kelas XI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#1f2937;line-height:1.5}
+header{background:#174ea6;color:white;padding:26px 16px;text-align:center}
+header h1{margin:0 0 6px;font-size:25px}
+main{max-width:850px;margin:20px auto;padding:0 14px 40px}
+.panel,.question{background:white;border-radius:12px;padding:17px;margin-bottom:16px;box-shadow:0 2px 9px #0000000d}
+.progress-wrap{background:#e5e7eb;height:10px;border-radius:20px;overflow:hidden;margin-top:9px}
+#progress{height:100%;width:0;background:#1b8a5a}
+.section-title{color:#174ea6;margin:25px 0 8px;font-size:18px}
+.option{display:block;padding:10px 12px;border:1px solid #d1d5db;border-radius:9px;margin:7px 0;cursor:pointer}
+.option:hover{background:#f0f5ff}
+input[type=radio]{margin-right:8px}
+.correct{background:#e8f7ee!important;border-color:#24945a!important}
+.wrong{background:#fff0f0!important;border-color:#d94848!important}
+.explanation{display:none;margin-top:9px;font-size:14px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+button{border:0;border-radius:10px;padding:12px 18px;font-size:15px;font-weight:bold;cursor:pointer}
+.primary{background:#174ea6;color:white}
+.secondary{background:#e5e7eb;color:#1f2937}
+#result{display:none}
+#score{font-size:30px;font-weight:bold;color:#174ea6}
+</style>
+</head>
+<body>
+<header>
+<h1>Kuis Bahasa Indonesia Kelas XI</h1>
+<p>50 Soal Pilihan Ganda • Latihan ASAS Semester 1</p>
+</header>
+<main>
+<section class="panel">
+<strong>Petunjuk:</strong> Pilih satu jawaban untuk setiap soal, lalu tekan Periksa Jawaban.
+<div style="display:flex;justify-content:space-between;margin-top:14px">
+<span id="answered">Terjawab: 0/50</span><span id="percent">0%</span>
+</div>
+<div class="progress-wrap"><div id="progress"></div></div>
+</section>
+<div id="quiz"></div>
+<div class="actions">
+<button class="primary" onclick="checkAnswers()">Periksa Jawaban</button>
+<button class="secondary" onclick="resetQuiz()">Ulangi Kuis</button>
+</div>
+<section class="panel" id="result">
+<h2>Hasil Kuis</h2>
+<div id="score"></div>
+<p id="message"></p>
+<p id="detail"></p>
+<button class="primary" onclick="window.scrollTo({top:0,behavior:'smooth'})">Lihat Soal</button>
+</section>
+</main>
+
+<script>
+const sections = [
+["A. Teks Argumentasi, Fakta, dan Opini", [
+["Apa tujuan utama teks argumentasi?",["Menghibur pembaca","Meyakinkan pembaca dengan alasan dan bukti","Menceritakan pengalaman","Menggambarkan suatu tempat"],1,"Teks argumentasi bertujuan meyakinkan pembaca melalui alasan dan bukti."],
+["Apa yang dimaksud gagasan utama?",["Kalimat penutup","Ide pokok pembahasan","Contoh dalam paragraf","Pendapat tambahan"],1,"Gagasan utama adalah ide pokok atau inti pembahasan."],
+["Manakah yang termasuk kalimat fakta?",["Menurut saya sekolah itu bagus.","Sepertinya hujan akan turun.","Indonesia merdeka pada 17 Agustus 1945.","Film itu sangat menarik."],2,"Fakta dapat dibuktikan kebenarannya."],
+["Apa fungsi data statistik dalam teks argumentasi?",["Memperpanjang tulisan","Memperkuat pendapat dengan data","Menghibur pembaca","Menghias paragraf"],1,"Data statistik menjadi bukti pendukung argumen."],
+["Apa yang dimaksud simpulan?",["Awal pembahasan","Contoh permasalahan","Hasil akhir pembahasan","Pendapat yang tidak terbukti"],2,"Simpulan merupakan hasil akhir pembahasan."],
+["Apa ciri utama teks eksposisi?",["Berisi khayalan","Menjelaskan informasi atau pengetahuan","Berisi dialog tokoh","Mengutamakan cerita lucu"],1,"Teks eksposisi memaparkan informasi."],
+["Kalimat yang menunjukkan hubungan sebab-akibat adalah ...",["Ibu pergi ke pasar.","Adik membaca buku.","Jalanan banjir karena hujan deras.","Ayah sedang bekerja."],2,"Hujan deras menjadi sebab, sedangkan banjir menjadi akibat."],
+["Bagian penegasan ulang dalam teks argumentasi berfungsi untuk ...",["Memperkenalkan tokoh","Memperkuat kembali pendapat","Menjelaskan latar tempat","Membuat cerita baru"],1,"Penegasan ulang menegaskan kembali pendapat penulis."],
+["Manakah yang termasuk opini?",["Matahari terbit dari timur.","Air membeku pada suhu 0°C dalam kondisi standar.","Menurut saya membaca sangat menyenangkan.","Indonesia memiliki banyak pulau."],2,"Ungkapan menurut saya menunjukkan pendapat pribadi."],
+["Bagaimana cara menyusun argumen yang kuat?",["Menggunakan emosi saja","Menggunakan fakta dan alasan logis","Mengarang data","Meniru pendapat orang lain"],1,"Argumen yang kuat harus logis dan didukung fakta."]
+]],
+["B. Teks Editorial dan Karya Ilmiah", [
+["Apa pengertian teks editorial?",["Cerita kehidupan seseorang","Artikel berisi pandangan redaksi terhadap suatu masalah","Puisi tentang alam","Teks petunjuk penggunaan"],1,"Editorial menyampaikan pandangan redaksi terhadap isu."],
+["Sikap penulis editorial yang objektif ditunjukkan dengan ...",["Memihak tanpa alasan","Menggunakan fakta dan pertimbangan logis","Menghina pihak lain","Menyebarkan kabar belum jelas"],1,"Objektif berarti menilai berdasarkan fakta."],
+["Struktur teks editorial yang benar adalah ...",["Orientasi, komplikasi, resolusi","Tesis, argumentasi, penegasan ulang","Pembukaan, dialog, penutup","Judul, tokoh, amanat"],1,"Struktur editorial terdiri dari tesis, argumentasi, dan penegasan ulang."],
+["Bagaimana karakteristik bahasa artikel ilmiah?",["Tidak baku dan berlebihan","Baku, jelas, dan objektif","Penuh bahasa gaul","Menggunakan bahasa khayalan"],1,"Artikel ilmiah menggunakan bahasa baku, jelas, dan objektif."],
+["Apa fungsi daftar pustaka?",["Menampilkan biodata penulis","Menuliskan sumber referensi","Menjelaskan judul penelitian","Menampilkan kesimpulan"],1,"Daftar pustaka mencantumkan sumber yang digunakan."],
+["Apa yang dimaksud kutipan langsung?",["Mengubah seluruh kata sumber","Mengambil tulisan sumber asli tanpa mengubah kata-katanya","Menulis pendapat sendiri","Menyalin tanpa menyebut sumber"],1,"Kutipan langsung mempertahankan kata-kata asli sumber."],
+["Apa isi bagian latar belakang karya ilmiah?",["Alasan dan dasar dilakukannya penelitian","Daftar nama penulis","Hasil akhir penelitian saja","Daftar pustaka"],0,"Latar belakang menjelaskan alasan penelitian dilakukan."],
+["Rumusan masalah dalam penelitian biasanya berbentuk ...",["Cerita","Pertanyaan","Pantun","Percakapan"],1,"Rumusan masalah umumnya disusun dalam bentuk pertanyaan."],
+["Dalam penelitian tentang pengaruh belajar terhadap nilai ujian, variabel bebasnya adalah ...",["Nilai ujian","Hasil rapor","Kegiatan belajar","Jumlah siswa"],2,"Kegiatan belajar merupakan faktor yang diduga memengaruhi nilai ujian."],
+["Simpulan penelitian yang baik harus ...",["Sesuai hasil penelitian","Berdasarkan khayalan","Tidak berhubungan dengan penelitian","Berisi pendapat tanpa bukti"],0,"Simpulan harus didasarkan pada hasil penelitian."]
+]],
+["C. Puisi dan Novel", [
+["Kalimat yang menggunakan majas personifikasi adalah ...",["Wajahnya seperti bulan.","Angin berbisik di malam hari.","Rumah itu sangat besar.","Ia berlari sangat cepat."],1,"Personifikasi memberikan sifat manusia kepada benda atau alam."],
+["Cara menentukan tema puisi adalah ...",["Melihat jumlah bait saja","Memahami isi dan makna puisi","Menghitung jumlah huruf","Melihat nama pengarang saja"],1,"Tema ditemukan dengan memahami isi puisi."],
+["Unsur latar dalam novel meliputi ...",["Tema dan amanat","Tempat, waktu, dan suasana","Judul dan pengarang","Tokoh dan konflik saja"],1,"Latar mencakup tempat, waktu, dan suasana cerita."],
+["Tokoh berkembang dalam cerita adalah tokoh yang ...",["Tidak pernah muncul","Mengalami perubahan sifat atau karakter","Selalu menjadi tokoh utama","Tidak memiliki peran"],1,"Tokoh berkembang mengalami perubahan karakter."],
+["Jika seorang tokoh awalnya sombong kemudian menjadi rendah hati, wataknya mengalami ...",["Perubahan karakter","Perubahan latar","Perubahan alur","Perubahan tema"],0,"Perubahan tersebut merupakan perkembangan watak."],
+["Apa yang dimaksud amanat dalam karya sastra?",["Nama tokoh","Pesan yang ingin disampaikan pengarang","Tempat kejadian","Urutan cerita"],1,"Amanat adalah pesan atau pelajaran dari karya sastra."],
+["Apa yang dimaksud alur mundur atau flashback?",["Cerita dimulai dari masa depan","Cerita kembali menceritakan kejadian masa lalu","Cerita tanpa akhir","Cerita berjalan tanpa urutan"],1,"Flashback membawa pembaca kembali ke peristiwa masa lalu."],
+["Sudut pandang orang pertama biasanya menggunakan kata ...",["Dia","Mereka","Aku atau saya","Kalian"],2,"Sudut pandang orang pertama ditandai kata aku atau saya."],
+["Konflik antara seseorang dengan dirinya sendiri disebut ...",["Konflik batin","Konflik sosial","Konflik alam","Konflik budaya"],0,"Konflik batin terjadi dalam pikiran atau perasaan tokoh."],
+["Apa fungsi simbol dalam puisi?",["Memperpanjang puisi","Memberikan makna tertentu secara kiasan","Menghilangkan makna puisi","Menambah jumlah bait"],1,"Simbol mewakili gagasan atau makna tertentu."]
+]],
+["D. Kaidah Kebahasaan", [
+["Ciri kalimat efektif adalah ...",["Bertele-tele","Singkat, jelas, dan tepat","Menggunakan banyak pengulangan","Sulit dipahami"],1,"Kalimat efektif menyampaikan maksud secara jelas dan hemat kata."],
+["Manakah penulisan kata baku yang benar?",["Aktifitas","Resiko","Apotek","Ijin"],2,"Bentuk baku yang benar adalah apotek."],
+["Manakah penggunaan kata depan yang benar?",["Adik belajar disekolah.","Ayah pergi kepasar.","Ibu berada di rumah.","Buku diletakkan dimeja."],2,"Kata depan di yang menunjukkan tempat ditulis terpisah."],
+["Manakah yang termasuk konjungsi pertentangan?",["Karena","Tetapi","Kemudian","Sehingga"],1,"Tetapi menghubungkan dua gagasan yang berlawanan."],
+["Bentuk pasif dari kalimat Andi membaca buku adalah ...",["Andi dibaca buku.","Buku membaca Andi.","Buku dibaca oleh Andi.","Andi sedang buku."],2,"Objek kalimat aktif menjadi subjek dalam kalimat pasif."],
+["Tanda baca untuk mengakhiri kalimat tanya adalah ...",["Titik","Koma","Tanda tanya","Tanda seru"],2,"Kalimat tanya diakhiri tanda tanya."],
+["Kalimat yang memiliki makna konotatif adalah ...",["Ayah membeli meja.","Rina menjadi buah hati keluarga.","Adik makan nasi.","Ibu memasak sayur."],1,"Buah hati bermakna anak yang disayangi."],
+["Apa arti kata berkolaborasi?",["Bersaing","Bekerja sama","Bertengkar","Berpisah"],1,"Berkolaborasi berarti bekerja sama."],
+["Perbaikan kalimat Para siswa-siswa sedang belajar yang efektif adalah ...",["Para siswa sedang belajar.","Para siswa-siswa belajar semua.","Siswa para sedang belajar.","Semua para siswa-siswa belajar."],0,"Kata para sudah menunjukkan jamak."],
+["Paragraf yang kalimat utamanya berada di awal disebut ...",["Induktif","Deduktif","Campuran","Naratif"],1,"Paragraf deduktif meletakkan gagasan utama di awal."]
+]],
+["E. Literasi Digital dan Materi Lainnya", [
+["Apa yang dimaksud literasi digital?",["Kemampuan membaca buku saja","Kemampuan menggunakan teknologi dan informasi digital secara bijak","Kemampuan bermain gim","Kemampuan menggunakan komputer tanpa tujuan"],1,"Literasi digital adalah kecakapan menggunakan informasi digital secara bijak."],
+["Apa tindakan yang tepat untuk memeriksa kebenaran berita?",["Langsung membagikannya","Memercayai judulnya saja","Memeriksa sumber dan membandingkan dengan sumber terpercaya","Mengikuti komentar orang lain"],2,"Periksa sumber sebelum membagikan berita."],
+["Sikap kritis terhadap pengembangan produk lokal ditunjukkan dengan ...",["Menolak semua produk lokal","Menilai kualitas berdasarkan fakta","Menganggap produk lokal selalu buruk","Membeli tanpa pertimbangan"],1,"Sikap kritis berarti menilai berdasarkan informasi dan bukti."],
+["Apa tujuan utama resensi buku?",["Menjual buku saja","Memberikan ulasan dan penilaian terhadap buku","Mengubah isi buku","Mengarang cerita baru"],1,"Resensi memberikan gambaran dan penilaian terhadap buku."],
+["Manakah ciri informasi hoaks?",["Memiliki sumber terpercaya","Berdasarkan bukti yang jelas","Berisi informasi palsu dan sumber tidak jelas","Sudah diverifikasi"],2,"Hoaks adalah informasi palsu atau menyesatkan."],
+["Sanggahan yang baik dalam debat harus ...",["Kasar dan menyerang pribadi","Sopan, logis, dan disertai alasan","Menggunakan emosi","Tidak berhubungan dengan topik"],1,"Sanggahan harus fokus pada gagasan dan disampaikan sopan."],
+["Bagaimana cara memanfaatkan AI secara kritis?",["Memercayai semua jawaban AI","Menggunakan AI tanpa memeriksa","Memeriksa hasil AI dengan sumber terpercaya","Menyalin tanpa memahami"],2,"Hasil AI perlu diperiksa karena bisa keliru."],
+["Apa fungsi media visual dalam presentasi ilmiah?",["Mengganggu perhatian","Memperjelas informasi agar mudah dipahami","Menggantikan seluruh penjelasan","Memperpanjang presentasi"],1,"Media visual membantu audiens memahami informasi."],
+["Saat menganalisis dua teks dengan topik sama, perhatikan ...",["Warna kertas","Persamaan dan perbedaan isi kedua teks","Panjang judul saja","Nama pembaca"],1,"Analisis membandingkan isi dan sudut pandang kedua teks."],
+["Penulis argumentasi yang kritis dan objektif seharusnya ...",["Menyampaikan pendapat berdasarkan fakta dan alasan logis","Memaksakan pendapat sendiri","Mengabaikan bukti","Menyerang pendapat orang lain"],0,"Pendapat objektif didukung fakta dan alasan logis."]
+]]
+];
+
+const answerKey=[];
+const explanations=[];
+const quiz=document.getElementById("quiz");
+let number=0;
+
+sections.forEach(([title,questions])=>{
+ const heading=document.createElement("h2");
+ heading.className="section-title";
+ heading.textContent=title;
+ quiz.appendChild(heading);
+
+ questions.forEach(([q,opts,correct,explanation])=>{
+  number++;
+  answerKey.push(correct);
+  explanations.push(explanation);
+
+  const card=document.createElement("section");
+  card.className="question";
+  card.id=`q${number}`;
+
+  const h=document.createElement("h3");
+  h.textContent=`${number}. ${q}`;
+  card.appendChild(h);
+
+  opts.forEach((opt,i)=>{
+   const label=document.createElement("label");
+   label.className="option";
+   const radio=document.createElement("input");
+   radio.type="radio";
+   radio.name=`q${number}`;
+   radio.value=i;
+   radio.addEventListener("change",updateProgress);
+   label.appendChild(radio);
+   label.appendChild(document.createTextNode(`${"ABCD"[i]}. ${opt}`));
+   card.appendChild(label);
+  });
+
+  const exp=document.createElement("div");
+  exp.className="explanation";
+  exp.id=`exp${number}`;
+  card.appendChild(exp);
+  quiz.appendChild(card);
+ });
+});
+
+function updateProgress(){
+ const count=answerKey.filter((_,i)=>document.querySelector(`input[name="q${i+1}"]:checked`)).length;
+ document.getElementById("answered").textContent=`Terjawab: ${count}/50`;
+ document.getElementById("percent").textContent=`${Math.round(count/50*100)}%`;
+ document.getElementById("progress").style.width=`${count/50*100}%`;
+}
+
+function checkAnswers(){
+ let score=0,unanswered=0;
+
+ answerKey.forEach((correct,i)=>{
+  const n=i+1;
+  const selected=document.querySelector(`input[name="q${n}"]:checked`);
+  const card=document.getElementById(`q${n}`);
+  const labels=card.querySelectorAll("label.option");
+
+  labels.forEach((label,j)=>{
+   label.classList.remove("correct","wrong");
+   if(j===correct)label.classList.add("correct");
+   if(selected&&Number(selected.value)===j&&j!==correct)label.classList.add("wrong");
+  });
+
+  const exp=document.getElementById(`exp${n}`);
+  exp.style.display="block";
+
+  if(!selected){
+   unanswered++;
+   exp.textContent=`Belum dijawab. Jawaban benar: ${"ABCD"[correct]}. ${explanations[i]}`;
+  }else if(Number(selected.value)===correct){
+   score++;
+   exp.textContent=`Benar! ${explanations[i]}`;
+  }else{
+   exp.textContent=`Belum tepat. Jawaban benar: ${"ABCD"[correct]}. ${explanations[i]}`;
+  }
+ });
+
+ const finalScore=Math.round(score/50*100);
+ document.getElementById("score").textContent=`${finalScore}/100`;
+ document.getElementById("message").textContent=
+  finalScore>=90?"Hebat! Pemahamanmu sangat baik.":
+  finalScore>=80?"Bagus! Kamu sudah memahami sebagian besar materi.":
+  finalScore>=70?"Cukup baik. Pelajari lagi soal yang belum tepat.":
+  "Tetap semangat. Baca pembahasan dan coba lagi ya.";
+
+ document.getElementById("detail").textContent=
+  `Jawaban benar: ${score} dari 50 soal. ${unanswered?`Belum dijawab: ${unanswered} soal.`:"Semua soal sudah dijawab."}`;
+
+ document.getElementById("result").style.display="block";
+ document.getElementById("result").scrollIntoView({behavior:"smooth"});
+}
+
+function resetQuiz(){
+ document.querySelectorAll('input[type="radio"]').forEach(input=>input.checked=false);
+ document.querySelectorAll(".option").forEach(label=>label.classList.remove("correct","wrong"));
+ document.querySelectorAll(".explanation").forEach(exp=>{
+  exp.style.display="none";
+  exp.textContent="";
+ });
+ document.getElementById("result").style.display="none";
+ updateProgress();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+</script>
+</body>
+</html>
